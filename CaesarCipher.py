@@ -1,8 +1,9 @@
-import tkinter as tk
-from tkinter import ttk, messagebox
+import ttkbootstrap as ttk
+from ttkbootstrap.constants import *
+from tkinter import messagebox
+import tkinter as tk  # Keep this for Text widgets, as ttk doesn't have a replacement for Text
 
 # --- CIPHER FUNCTIONS (Unchanged) ---
-
 def caesar_encrypt(msg, shift):
     result = ""
     for ch in msg:
@@ -102,57 +103,67 @@ def run_cipher():
     output_text.insert(tk.END, result)
 
 def clear_all():
-    # Clear the message input
     input_text.delete("1.0", tk.END)
-    # Clear the key/shift entry
     key_entry.delete(0, tk.END)
-    # Clear the output result
     output_text.delete("1.0", tk.END)
-    # Reset mode back to Encrypt (optional)
     mode_var.set("Encrypt")
 
-# --- GUI SETUP ---
+# --- GUI SETUP (The Spunky Part) ---
 
-root = tk.Tk()
-root.title("Ahmed's Classical Cipher Toolkit")
-root.geometry("500x650")  # Made slightly taller for the extra button
+# Create the main window with the "cyborg" theme
+root = ttk.Window(themename="cyborg") 
+root.title("Ahmed's Encryption Toolkit")
+root.geometry("600x750")
+
+# Main Container Frame for padding
+main_frame = ttk.Frame(root, padding=20)
+main_frame.pack(fill=BOTH, expand=YES)
+
+# Title Label
+title_lbl = ttk.Label(main_frame, text="Ahmed's Encryption Toolkit", font=("Helvetica", 18, "bold"), bootstyle="info")
+title_lbl.pack(pady=10)
 
 # 1. Select Cipher
-ttk.Label(root, text="Select Cipher:").pack(pady=5)
-cipher_var = tk.StringVar(value="Caesar")
-cipher_combo = ttk.Combobox(root, textvariable=cipher_var, values=["Caesar", "Vigenere", "Atbash"], state="readonly")
-cipher_combo.pack(pady=5)
+ttk.Label(main_frame, text="Select Cipher Algorithm:", bootstyle="inverse-dark").pack(pady=5)
+cipher_var = ttk.StringVar(value="Caesar")
+cipher_combo = ttk.Combobox(main_frame, textvariable=cipher_var, values=["Caesar", "Vigenere", "Atbash"], state="readonly", bootstyle="info")
+cipher_combo.pack(pady=5, fill=X)
 
-# 2. Select Mode
-mode_frame = ttk.Frame(root)
-mode_frame.pack(pady=5)
-mode_var = tk.StringVar(value="Encrypt")
-ttk.Radiobutton(mode_frame, text="Encrypt", variable=mode_var, value="Encrypt").pack(side=tk.LEFT, padx=10)
-ttk.Radiobutton(mode_frame, text="Decrypt", variable=mode_var, value="Decrypt").pack(side=tk.LEFT, padx=10)
+# 2. Select Mode (Radio Buttons)
+mode_frame = ttk.Labelframe(main_frame, text="Operation Mode", padding=10, bootstyle="info")
+mode_frame.pack(pady=10, fill=X)
+
+mode_var = ttk.StringVar(value="Encrypt")
+ttk.Radiobutton(mode_frame, text="Encrypt", variable=mode_var, value="Encrypt", bootstyle="info-toolbutton").pack(side=LEFT, padx=20, expand=YES)
+ttk.Radiobutton(mode_frame, text="Decrypt", variable=mode_var, value="Decrypt", bootstyle="warning-toolbutton").pack(side=LEFT, padx=20, expand=YES)
 
 # 3. Key Input
-ttk.Label(root, text="Key / Shift (Ignore for Atbash):").pack(pady=5)
-key_entry = ttk.Entry(root, width=40)
-key_entry.pack(pady=5)
+ttk.Label(main_frame, text="Key / Shift (Ignore for Atbash):", bootstyle="inverse-dark").pack(pady=5)
+key_entry = ttk.Entry(main_frame, bootstyle="success")
+key_entry.pack(pady=5, fill=X)
 
 # 4. Message Input
-ttk.Label(root, text="Input Message:").pack(pady=5)
-input_text = tk.Text(root, height=5, width=50)
-input_text.pack(pady=5)
+ttk.Label(main_frame, text="Input Message:", bootstyle="inverse-dark").pack(pady=5)
+# Note: 'bg' and 'fg' work on standard tk.Text widgets, allowing us to make them dark manually
+input_text = tk.Text(main_frame, height=5, width=50, bg="#222", fg="#0f0", insertbackground="white", font=("Consolas", 10))
+input_text.pack(pady=5, fill=X)
 
-# 5. Buttons Frame (Run and Clear)
-btn_frame = ttk.Frame(root)
-btn_frame.pack(pady=10)
+# 5. Buttons Frame
+btn_frame = ttk.Frame(main_frame, padding=10)
+btn_frame.pack(pady=10, fill=X)
 
-run_btn = ttk.Button(btn_frame, text="Run Cipher", command=run_cipher)
-run_btn.pack(side=tk.LEFT, padx=10)
+run_btn = ttk.Button(btn_frame, text="RUN CIPHER", command=run_cipher, bootstyle="success-outline", width=20)
+run_btn.pack(side=LEFT, padx=10, expand=YES)
 
-clear_btn = ttk.Button(btn_frame, text="Clear All", command=clear_all)
-clear_btn.pack(side=tk.LEFT, padx=10)
+clear_btn = ttk.Button(btn_frame, text="RESET", command=clear_all, bootstyle="danger-outline", width=20)
+clear_btn.pack(side=LEFT, padx=10, expand=YES)
 
 # 6. Output
-ttk.Label(root, text="Output Result:").pack(pady=5)
-output_text = tk.Text(root, height=5, width=50)
-output_text.pack(pady=5)
+ttk.Label(main_frame, text="Output Result:", bootstyle="inverse-dark").pack(pady=5)
+output_text = tk.Text(main_frame, height=5, width=50, bg="#222", fg="#0f0", insertbackground="white", font=("Consolas", 10))
+output_text.pack(pady=5, fill=X)
+
+# Footer
+ttk.Label(main_frame, text="v1.0 - Secured by Ahmed", font=("Helvetica", 8), bootstyle="secondary").pack(side=BOTTOM, pady=10)
 
 root.mainloop()
